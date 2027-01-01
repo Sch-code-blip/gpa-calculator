@@ -1,0 +1,17 @@
+{
+  "name": "gpa-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "一个零依赖的大学绩点（GPA）计算器网页：支持 5.0 线性制与 4.0 分段制，自动计算平均学分绩点与加权平均分。",
+  "scripts": {
+    "test": "node --test tests/gpa.test.js"
+  },
+  "keywords": [
+    "gpa-calculator",
+    "绩点计算器",
+    "html",
+    "css",
+    "javascript"
+  ],
+  "license": "MIT"
+}

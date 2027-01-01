@@ -1,0 +1,1036 @@
+/* ==========================================================================
+   绩点计算器 — 样式
+   配色：米白纸感背景 + 深蓝墨色 + 一点琥珀金
+
+   【阅读顺序】
+     1. 变量区（:root）：颜色、圆角、字体都定义在这里，改主题色只改这一块
+     2. 基础样式与卡片布局（body / .page / .card / .layout）
+     3. 顶部标题、规则选择区
+     4. 课程表格、输入框、按钮
+     5. 深色成绩单卡片
+     6. 计算说明、页脚、入场动画
+     7. 响应式（文件末尾的两个 @media）：手机上的布局变化都在这里
+
+   【样式是怎么作用到页面上的】
+     HTML 里写 class="card" 或 id="gpa-value"，浏览器就会到本文件里找对应的
+     .card 或 #gpa-value 规则。多个规则同时匹配时，后写的 / 更具体的通常会盖住前面的。
+   ========================================================================== */
+
+/* :root 代表整个页面的根元素（<html>）。这里定义的是 CSS 变量（以 -- 开头），
+   后面用 var(--名字) 引用。想换主题色，改 --primary、--amber 等值即可，全站跟着变。 */
+:root {
+  --bg: #f4f0e6;
+  --surface: rgba(255, 253, 249, 0.93);
+  --surface-solid: #fffdf9;
+  --ink: #20263a;
+  --ink-soft: #5c6478;
+  --ink-faint: #8d93a5;
+  --line: #e7e0d2;
+  --line-strong: #d8cfbb;
+  --primary: #3a5bd9;
+  --primary-deep: #2b46b3;
+  --primary-soft: #e9edff;
+  --amber: #e9a23b;
+  --amber-soft: #fbf0da;
+  --danger: #c24b45;
+  --danger-soft: #fbecea;
+  --shadow-card: 0 24px 60px -34px rgba(45, 48, 80, 0.45);
+  --shadow-soft: 0 10px 24px -16px rgba(45, 48, 80, 0.35);
+  --radius-xl: 24px;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "Bahnschrift", "DIN Alternate", "Avenir Next", "Segoe UI", "Microsoft YaHei",
+    sans-serif;
+}
+
+/* box-sizing: border-box 让「宽度」包含内边距和边框，算尺寸更省心；
+   ::before / ::after 也一起设置，避免伪元素计算不一致。 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* 防止 iOS 横竖屏切换时自动放大字号 */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 页面底色：米白背景 + 三团柔和的径向渐变（左上蓝、右上金、底部蓝）。
+   background-attachment: fixed 让渐变在滚动时保持不动，像一张固定的纸。 */
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60rem 40rem at 12% -10%, rgba(58, 91, 217, 0.13), transparent 60%),
+    radial-gradient(48rem 32rem at 100% 8%, rgba(233, 162, 59, 0.16), transparent 60%),
+    radial-gradient(50rem 40rem at 50% 110%, rgba(58, 91, 217, 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* 页面主体：最宽 1080px 并水平居中；左右留 22px，避免内容贴到屏幕边缘 */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 46px 22px 40px;
+}
+
+/* --------------------------------------------------------------------------
+   顶部标题
+   -------------------------------------------------------------------------- */
+
+.hero {
+  text-align: center;
+  padding: 8px 0 30px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  box-shadow: var(--shadow-soft);
+}
+
+.hero-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 3px rgba(233, 162, 59, 0.22);
+}
+
+.hero h1 {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin: 18px auto 0;
+  font-size: clamp(2.3rem, 5.6vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* 标题下方的一抹琥珀色下划线：
+   用 ::after 伪元素画一条渐变的细条，不需要在 HTML 里多加一个标签。
+   h1 设置了 position: relative，所以这里的 absolute 是相对标题定位的。 */
+.hero h1::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -8px;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(233, 162, 59, 0.6), transparent);
+}
+
+.hero-sub {
+  margin: 20px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  letter-spacing: 0.08em;
+}
+
+/* --------------------------------------------------------------------------
+   卡片通用
+   -------------------------------------------------------------------------- */
+
+/* 卡片：半透明米白底 + 细边框 + 大圆角 + 柔和阴影。
+   backdrop-filter 会把卡片背后的渐变模糊一点，产生「磨砂玻璃」的质感。 */
+.card {
+  background: var(--surface);
+  border: 1px solid rgba(231, 224, 210, 0.9);
+  border-radius: var(--radius-xl);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(8px);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.step-no {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+/* 「只给读屏软件看」的工具类：视觉上把元素藏起来（缩成 1px 并裁剪），
+   但屏幕阅读器仍然能读到它。index.html 里表头「操作」就用了这个类。 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   第一步：规则
+   -------------------------------------------------------------------------- */
+
+.rule-card {
+  margin-bottom: 22px;
+}
+
+.rule-desc {
+  margin: 12px 0 14px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+
+/* 分数段对照表：auto-fit + minmax(190px, 1fr) 表示
+   「每个格子至少 190px 宽，剩余空间平均分；一行放不下就自动换行」。
+   这样 5 条、6 条、10 条规则都不用手动调列数。 */
+.rule-table {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.rule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 0.84rem;
+}
+
+.rule-range {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.rule-arrow {
+  color: var(--line-strong);
+}
+
+.rule-point {
+  color: var(--primary-deep);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.rule-select {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 9px 38px 9px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rule-select:hover {
+  border-color: var(--line-strong);
+}
+
+.rule-select:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(58, 91, 217, 0.18);
+}
+
+/* --------------------------------------------------------------------------
+   主体布局：左表格、右成绩单
+   -------------------------------------------------------------------------- */
+
+/* 桌面端两栏布局：左边课程表格（约 1.55 份），右边成绩单（约 0.9 份）。
+   minmax(0, ...) 里的 0 很重要：允许这一栏被压缩到比内容更窄，
+   否则宽表格会把整个页面撑出横向滚动条。
+   align-items: start 让两栏顶部对齐，高度各自按内容来。 */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.9fr);
+  gap: 22px;
+  align-items: start;
+}
+
+/* --------------------------------------------------------------------------
+   第二步：课程表格
+   -------------------------------------------------------------------------- */
+
+.courses-card {
+  padding-bottom: 20px;
+}
+
+.head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 包在表格外面：桌面端空间足够时用不到滚动；
+   如果屏幕很窄（手机上由响应式规则改成了卡片布局），这里也能兜底横向滚动。 */
+.table-wrap {
+  overflow-x: auto;
+  margin: 6px -6px 0;
+  padding: 0 6px;
+}
+
+/* 表格：占满卡片宽度；min-width 保证列不会被压得太窄。
+   border-collapse: collapse 让单元格边框合并成一条线。 */
+.course-table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+}
+
+.course-table th {
+  padding: 14px 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.course-table th.col-credit,
+.course-table th.col-score,
+.course-table th.col-point {
+  width: 84px;
+  text-align: center;
+}
+
+.course-table th.col-action {
+  width: 44px;
+}
+
+.course-table td {
+  padding: 7px 4px;
+  border-bottom: 1px dashed #eee7d9;
+  vertical-align: middle;
+}
+
+.course-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* 表格里的输入框：平时是浅米色、边框透明，看起来像干净的输入区；
+   鼠标悬停时颜色略深，聚焦（点击/按 Tab）时变白并出现蓝色描边。
+   font: inherit 让输入框继承页面的中文字体（浏览器默认的输入框字体不太好看）。 */
+.cell-input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #faf7f0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cell-input:hover {
+  background: #f6f2e8;
+}
+
+.cell-input:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(58, 91, 217, 0.15);
+}
+
+.cell-input::placeholder {
+  color: #b3b7c4;
+}
+
+.name-input {
+  min-width: 110px;
+}
+
+.credit-input,
+.score-input {
+  padding-left: 6px;
+  padding-right: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.credit-input::-webkit-outer-spin-button,
+.credit-input::-webkit-inner-spin-button,
+.score-input::-webkit-outer-spin-button,
+.score-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.cell-input[aria-invalid="true"] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  box-shadow: 0 0 0 3px rgba(194, 75, 69, 0.1);
+}
+
+.point-cell {
+  text-align: center;
+}
+
+.point-value {
+  display: inline-block;
+  min-width: 46px;
+  font-family: var(--font-num);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--primary-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.point-value.is-empty {
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+tr.is-invalid .point-value {
+  color: var(--danger);
+}
+
+.action-cell {
+  text-align: center;
+}
+
+.btn-delete {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.btn-delete:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn-delete:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.empty-row td {
+  padding: 34px 10px;
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.row-error {
+  margin: 10px 2px 0;
+  min-height: 1.35em;
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   按钮
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease,
+    border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  color: #fff;
+  background: linear-gradient(135deg, #4466e6, #2c48b4);
+  box-shadow: 0 12px 24px -12px rgba(58, 91, 217, 0.75);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 28px -12px rgba(58, 91, 217, 0.8);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-ghost {
+  color: var(--ink-soft);
+  background: var(--surface-solid);
+  border-color: var(--line);
+}
+
+.btn-ghost:hover {
+  color: var(--primary-deep);
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.head-actions .btn {
+  padding: 8px 13px;
+  font-size: 0.82rem;
+}
+
+/* --------------------------------------------------------------------------
+   第三步：成绩单（深色卡片）
+   -------------------------------------------------------------------------- */
+
+/* 深色成绩单卡片：
+   - 三层背景叠在一起：右上角琥珀色光晕、左下角蓝色光晕、深蓝底色渐变；
+   - position: sticky + top: 24px 让它滚动时「吸」在屏幕上方，随时能看到 GPA；
+   - overflow: hidden 防止光晕溢出圆角。 */
+.summary-card {
+  position: sticky;
+  top: 24px;
+  overflow: hidden;
+  padding: 26px 24px 22px;
+  color: #fff;
+  background:
+    radial-gradient(26rem 18rem at 115% -10%, rgba(233, 162, 59, 0.35), transparent 55%),
+    radial-gradient(22rem 18rem at -20% 110%, rgba(88, 118, 255, 0.35), transparent 60%),
+    linear-gradient(160deg, #252e4f, #171c31);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 30px 60px -28px rgba(23, 28, 49, 0.75);
+}
+
+.summary-card .summary-title {
+  display: block;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.83rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.gpa-label {
+  display: block;
+  margin-top: 20px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.gpa-number {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* 大号 GPA 数字：
+   - clamp(最小, 随屏幕变化, 最大) 让字号在手机上小一点、大屏上大一点；
+   - font-variant-numeric: tabular-nums 让每个数字等宽，数字跳动时不会左右抖；
+   - 渐变文字的做法：把背景渐变裁剪到文字形状里，再把文字本身设为透明。
+     color: #ffd98f 是「不支持背景裁剪」时的备用颜色。 */
+#gpa-value {
+  font-family: var(--font-num);
+  font-size: clamp(3.2rem, 6vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: #ffd98f;
+  background: linear-gradient(120deg, #ffffff 10%, #ffd98f 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gpa-scale {
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-num);
+  font-size: 0.95rem;
+}
+
+.gpa-bar {
+  height: 8px;
+  margin: 18px 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+/* 进度条填充：宽度初始为 0，由 app.js 的 updateSummary() 按「GPA ÷ 满绩」设置。
+   transition 让宽度变化时平滑滑动，而不是瞬间跳过去。 */
+.gpa-bar-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f0b25c, #ffe0a0);
+  transition: width 0.45s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.gpa-message {
+  min-height: 1.5em;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0 14px;
+}
+
+.stat {
+  min-width: 0;
+  padding: 11px 6px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+
+.stat dt {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.stat dd {
+  margin: 5px 0 0;
+  font-family: var(--font-num);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.invalid-note {
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 196, 128, 0.28);
+  background: rgba(255, 196, 128, 0.16);
+  color: #ffe0b8;
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.privacy-note {
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 0.73rem;
+  line-height: 1.65;
+}
+
+/* --------------------------------------------------------------------------
+   计算说明
+   -------------------------------------------------------------------------- */
+
+.guide-card {
+  margin-top: 22px;
+  padding: 0;
+}
+
+/* <details> 的标题行（<summary>）：浏览器默认会带一个小三角，
+   这里把它隐藏掉，改用 ::before 画一个「＋ / －」方块。
+   当 details 打开时（[open]），方块内容换成「－」。 */
+.guide-card summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 28px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.guide-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-card summary::before {
+  content: "＋";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.guide-card[open] summary::before {
+  content: "－";
+}
+
+.guide-card[open] summary {
+  padding-bottom: 8px;
+}
+
+.guide-body {
+  padding: 0 28px 22px 60px;
+}
+
+.guide-body p {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+.guide-body p:last-child {
+  margin-bottom: 0;
+}
+
+.guide-body code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #f1ece1;
+  color: #7a4a1d;
+  font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: 0.82em;
+}
+
+/* --------------------------------------------------------------------------
+   页脚
+   -------------------------------------------------------------------------- */
+
+.footer {
+  margin-top: 26px;
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+}
+
+.footer p {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   入场动画
+   -------------------------------------------------------------------------- */
+
+/* 入场动画：元素从「透明 + 向下 10px」淡入到正常位置。
+   animation 的四个值依次是：动画名、时长、延迟、缓动；末尾的 both 表示
+   动画结束仍保持最终状态。每块内容延迟 0.06s，形成依次出现的效果。
+   如果用户系统开启了「减少动态效果」，文件末尾的媒体查询会关掉这些动画。 */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero {
+  animation: rise 0.5s ease both;
+}
+
+.rule-card {
+  animation: rise 0.5s 0.06s ease both;
+}
+
+.layout {
+  animation: rise 0.5s 0.12s ease both;
+}
+
+.guide-card {
+  animation: rise 0.5s 0.18s ease both;
+}
+
+/* --------------------------------------------------------------------------
+   响应式
+   --------------------------------------------------------------------------
+   媒体查询（@media）的意思是：「当屏幕满足后面的条件时，才应用里面的样式」。
+   桌面默认是两栏；屏幕变窄时，依次切换成单栏、手机卡片式布局。
+   -------------------------------------------------------------------------- */
+
+/* 屏幕宽度 ≤ 900px（平板竖屏、小窗口）：两栏变一栏，成绩单排到课程下方。
+   同时取消 sticky，否则卡片会在单栏里压住其他内容。 */
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary-card {
+    position: static;
+  }
+}
+
+/* 屏幕宽度 ≤ 600px（手机）：继续调整间距、字号、规则表和课程表格。 */
+@media (max-width: 600px) {
+  .page {
+    padding: 26px 14px 32px;
+  }
+
+  .card {
+    padding: 20px 18px;
+    border-radius: 20px;
+  }
+
+  .hero {
+    padding-bottom: 22px;
+  }
+
+  .hero-badge {
+    font-size: 0.72rem;
+  }
+
+  .hero-sub {
+    font-size: 0.88rem;
+  }
+
+  .rule-card .card-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .select-wrap {
+    width: 100%;
+  }
+
+  .rule-select {
+    width: 100%;
+  }
+
+  .rule-table {
+    grid-template-columns: 1fr;
+  }
+
+  .rule-row {
+    padding: 7px 11px;
+    font-size: 0.82rem;
+  }
+
+  /* ----------------------------------------------------------------------
+     手机上的「表格 → 卡片」变形术：
+     1. 把 table / tbody / tr / td 都改成 display: block 或 grid，摆脱表格布局；
+     2. 隐藏原来的表头（thead），因为下面用 data-label 给每个输入框加了小标题；
+     3. 每一行 tr 变成 4 列网格：学分、成绩、绩点、删除各占一列；
+     4. 第一格课程名用 grid-column: 1 / -1 横跨整行，所以它单独占第一行；
+     5. data-label 属性（由 app.js 写在 td 上）配合 ::before 显示「学分/成绩/绩点」。
+     这样手机上不用左右滚动，所有内容都在一屏宽度内，且仍然是一份 HTML。
+     ---------------------------------------------------------------------- */
+  .table-wrap {
+    margin: 4px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .course-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .course-table thead {
+    display: none;
+  }
+
+  .course-table tbody {
+    display: block;
+  }
+
+  /* 每门课变成两行小卡片：第一行课程名，第二行 学分 / 成绩 / 绩点 / 删除 */
+  .course-table tr[data-id] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    gap: 8px;
+    align-items: end;
+    padding: 12px 0;
+    border-bottom: 1px dashed #eee7d9;
+  }
+
+  .course-table tr[data-id]:last-child {
+    border-bottom: none;
+  }
+
+  .course-table tr[data-id] td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  /* 第一列（课程名）横跨网格的全部 4 列，单独占一行 */
+  .course-table tr[data-id] td:nth-child(1) {
+    grid-column: 1 / -1;
+  }
+
+  /* 用 data-label 的值生成小标题：attr(data-label) 会取到「学分」「成绩」「绩点」 */
+  .course-table tr[data-id] td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--ink-faint);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+  }
+
+  .name-input {
+    min-width: 0;
+  }
+
+  .credit-input,
+  .score-input {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .point-cell {
+    min-width: 52px;
+    text-align: left;
+  }
+
+  .point-value {
+    min-width: 0;
+  }
+
+  .action-cell {
+    min-width: 34px;
+  }
+
+  .btn-delete {
+    width: 34px;
+    height: 34px;
+    background: #faf7f0;
+  }
+
+  .course-table tr.empty-row {
+    display: block;
+  }
+
+  .course-table tr.empty-row td {
+    display: block;
+    width: 100%;
+  }
+
+  .row-error {
+    margin-top: 8px;
+  }
+
+  .summary-card {
+    padding: 22px 20px 18px;
+  }
+
+  .guide-card summary {
+    padding: 16px 18px;
+  }
+
+  .guide-card[open] summary {
+    padding-bottom: 6px;
+  }
+
+  .guide-body {
+    padding: 0 18px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

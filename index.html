@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  index.html —— 绩点计算器的「页面骨架」
+
+  【阅读提示】
+  - HTML 负责结构：页面上有哪些区域、什么顺序、每个元素叫什么 id。
+  - 样式在 css/style.css，交互在 js/gpa.js 和 js/app.js。
+  - app.js 会通过 id（如 course-body、gpa-value）找到这里的元素并修改它们，
+    所以改 id 时要记得同步改 app.js。
+
+  【页面三大块】
+  ① 规则选择区：下拉框 + 规则说明 + 分数段对照表
+  ② 课程表格：每门课的课程名、学分、成绩、单科绩点、删除按钮
+  ③ 成绩单卡片：GPA、加权平均分、总学分、计入课程数、鼓励语
+
+  【重点 id 速查】
+  rule-select / rule-desc / rule-table / course-body / row-error
+  gpa-value / gpa-scale / gpa-bar-fill / gpa-message
+  avg-value / credits-value / count-value / invalid-note
+  btn-add / btn-sample / btn-clear
+  ============================================================================
+-->
+<html lang="zh-CN">
+  <head>
+    <!-- 字符编码：中文页面必须用 UTF-8，否则中文会变乱码 -->
+    <meta charset="UTF-8" />
+    <!-- 让手机浏览器按设备宽度渲染，配合 CSS 里的响应式布局 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 浏览器标签页上显示的标题 -->
+    <title>绩点计算器 · GPA Calculator</title>
+    <!-- 搜索结果/分享链接时显示的简介（对 SEO 和分享预览有用） -->
+    <meta
+      name="description"
+      content="一个简单好用的大学绩点（GPA）计算器：支持 5.0 线性制与 4.0 分段制，自动计算平均学分绩点与加权平均分，数据只保存在本地浏览器。"
+    />
+    <!-- 网站小图标：自己用 SVG 画的小学士帽 -->
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <!-- 引入样式表；相对路径保证部署到 GitHub Pages 子路径下也能正确加载 -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <!-- ================================================================
+           顶部标题区
+           ================================================================ -->
+      <header class="hero">
+        <div class="hero-badge">
+          <!-- 纯装饰的小圆点，aria-hidden 表示读屏软件可以忽略 -->
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          大学学习小工具
+        </div>
+        <h1>绩点计算器</h1>
+        <p class="hero-sub">把每一分努力，都算得明明白白。</p>
+      </header>
+
+      <main>
+        <!-- ==============================================================
+             ① 规则选择区
+             - 下拉框（#rule-select）的选项由 app.js 根据 gpa.js 的 RULES 动态生成
+             - 说明文字（#rule-desc）和对照表（#rule-table）也会随规则切换更新
+             ============================================================== -->
+        <section class="card rule-card" aria-labelledby="rule-title">
+          <div class="card-head">
+            <h2 id="rule-title"><span class="step-no">①</span> 选择你们学校的绩点规则</h2>
+            <!-- label 包住 select：点击整个区域都能聚焦到下拉框，读屏也更友好 -->
+            <label class="select-wrap">
+              <span class="sr-only">绩点规则</span>
+              <select id="rule-select" class="rule-select"></select>
+            </label>
+          </div>
+          <!-- 规则说明，例如「60 分对应 1.5 绩点……」 -->
+          <p id="rule-desc" class="rule-desc"></p>
+          <!-- 分数段对照表，每一项是「分数范围 → 绩点」 -->
+          <div id="rule-table" class="rule-table" aria-label="成绩与绩点对照表"></div>
+        </section>
+
+        <!-- 第二部分：左边课程表格，右边成绩单；手机上会变成上下排列 -->
+        <div class="layout">
+          <!-- ============================================================
+               ② 课程表格
+               - 表头是固定的 5 列
+               - tbody（#course-body）一开始是空的，由 app.js 创建每一行
+               - 每一行里的输入框、删除按钮都在 app.js 的 createCourseRow() 里创建
+               ============================================================ -->
+          <section class="card courses-card" aria-labelledby="courses-title">
+            <div class="card-head">
+              <h2 id="courses-title"><span class="step-no">②</span> 填写课程成绩</h2>
+              <!-- 两个辅助按钮：载入示例 / 清空 -->
+              <div class="head-actions">
+                <button id="btn-sample" type="button" class="btn btn-ghost">载入示例</button>
+                <button id="btn-clear" type="button" class="btn btn-ghost">清空</button>
+              </div>
+            </div>
+
+            <!-- 外层容器让表格可以横向滚动（窄屏时有用），手机上会被 CSS 改成卡片式布局 -->
+            <div class="table-wrap">
+              <table class="course-table">
+                <thead>
+                  <tr>
+                    <th scope="col">课程名称</th>
+                    <th scope="col" class="col-credit">学分</th>
+                    <th scope="col" class="col-score">成绩</th>
+                    <th scope="col" class="col-point">绩点</th>
+                    <th scope="col" class="col-action">
+                      <!-- 这一列只有删除按钮，没有文字标题；用 sr-only 给读屏软件留个说明 -->
+                      <span class="sr-only">操作</span>
+                    </th>
+                  </tr>
+                </thead>
+                <!-- 课程行由 app.js 动态插入到这个 tbody 里 -->
+                <tbody id="course-body"></tbody>
+              </table>
+            </div>
+
+            <div class="table-actions">
+              <button id="btn-add" type="button" class="btn btn-primary">＋ 添加一门课程</button>
+              <p class="hint">成绩范围 0–100，学分需大于 0；填写后结果会自动更新。</p>
+            </div>
+            <!-- 无效行的提示文字；aria-live 让读屏软件在内容变化时自动播报 -->
+            <p id="row-error" class="row-error" role="status" aria-live="polite"></p>
+          </section>
+
+          <!-- ============================================================
+               ③ 成绩单卡片
+               app.js 的 updateSummary() 会把计算结果填进下面这些元素：
+               #gpa-value（GPA）、#avg-value（加权平均分）、
+               #credits-value（总学分）、#count-value（课程数）、
+               #gpa-bar-fill（进度条宽度）等
+               ============================================================ -->
+          <aside class="card summary-card" aria-labelledby="summary-title">
+            <h2 id="summary-title" class="summary-title">③ 你的成绩单</h2>
+
+            <div class="gpa-display">
+              <span class="gpa-label">平均学分绩点（GPA）</span>
+              <div class="gpa-number">
+                <span id="gpa-value">—</span>
+                <span id="gpa-scale" class="gpa-scale">/ 5.0</span>
+              </div>
+              <!-- 进度条：填充部分的宽度由 JS 按「GPA ÷ 满绩」设置 -->
+              <div class="gpa-bar" aria-hidden="true">
+                <div id="gpa-bar-fill" class="gpa-bar-fill"></div>
+              </div>
+              <p id="gpa-message" class="gpa-message"></p>
+            </div>
+
+            <!-- 三个小统计项：加权平均分 / 总学分 / 计入课程数 -->
+            <dl class="stats">
+              <div class="stat">
+                <dt>加权平均分</dt>
+                <dd id="avg-value">—</dd>
+              </div>
+              <div class="stat">
+                <dt>总学分</dt>
+                <dd id="credits-value">0</dd>
+              </div>
+              <div class="stat">
+                <dt>计入课程</dt>
+                <dd id="count-value">0 门</dd>
+              </div>
+            </dl>
+
+            <!-- 有无效课程时显示提示；默认隐藏，由 JS 切换 hidden 属性 -->
+            <p id="invalid-note" class="invalid-note" hidden></p>
+            <p class="privacy-note">🔒 所有数据只保存在你的浏览器里，不会上传到任何服务器。</p>
+          </aside>
+        </div>
+
+        <!-- ==============================================================
+             计算说明（可折叠）
+             <details> 是浏览器原生的折叠组件，点 summary 就能展开/收起，
+             不需要写一行 JavaScript。
+             ============================================================== -->
+        <details class="card guide-card">
+          <summary>绩点是怎么算出来的？</summary>
+          <div class="guide-body">
+            <p>
+              <strong>平均学分绩点（GPA）</strong> = Σ（每门课的绩点 × 该课学分）÷ 总学分
+            </p>
+            <p>
+              <strong>加权平均分</strong> = Σ（每门课的成绩 × 该课学分）÷ 总学分
+            </p>
+            <p>
+              每门课的绩点由上方选择的规则换算，先保留两位小数再参与计算；最终 GPA
+              也保留两位小数。不及格课程计入学分分母，绩点记为 0。
+            </p>
+            <p>
+              不同学校的规则可能不同，请以本校《学生手册》为准。想改成自己的规则？打开
+              <code>js/gpa.js</code>，修改 <code>RULES</code> 里的对照表即可。
+            </p>
+          </div>
+        </details>
+      </main>
+
+      <footer class="footer">
+        <p>绩点计算器 · 一个用来练习 Git / GitHub 的小项目</p>
+      </footer>
+    </div>
+
+    <!--
+      脚本放在 <body> 末尾：执行时上面的页面元素都已经存在，
+      app.js 才能顺利找到它们。
+      顺序也很重要：先加载 gpa.js（计算），再加载 app.js（交互），
+      因为 app.js 一启动就会用到 window.GPA。
+    -->
+    <script src="js/gpa.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
