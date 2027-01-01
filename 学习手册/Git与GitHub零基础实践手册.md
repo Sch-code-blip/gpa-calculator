@@ -26,7 +26,7 @@
 > - GitHub 用户名：`Sch-code-blip`
 > - 仓库地址：<https://github.com/Sch-code-blip/gpa-calculator>（已创建并推送）
 > - 在线地址：<https://sch-code-blip.github.io/gpa-calculator/>（GitHub Pages 已开启）
-> - Git 已安装，`user.name` / `user.email` 已配置；本地仓库已有 3 次提交（功能 → 测试 → 文档），`origin` 已关联，`main` 已跟踪 `origin/main`
+> - Git 已安装，`user.name` / `user.email` 已配置；本地仓库已有 4 次提交（功能 → 测试 → 文档 → 资源清单），`origin` 已关联，`main` 已跟踪 `origin/main`
 > - 所以：第 2–4 章和第 6 章可以作为「核对 / 理解」来读；想亲手从零走一遍完整流程，建议新建一个练习仓库（例如 `git-practice`），或者直接从第 5 章开始，在 `gpa-calculator` 上练习日常更新、分支、PR、Issue
 >
 > 下面命令里出现的「你的GitHub用户名」，都换成 `Sch-code-blip` 即可。
@@ -35,6 +35,7 @@
 
 - [`练习任务清单.md`](练习任务清单.md)：13 个带验收标准的练习，可以照着打卡
 - [`项目代码导读.md`](项目代码导读.md)：读懂这个项目的代码，再做 3 个小改动
+- [`学习资源与练手项目.md`](学习资源与练手项目.md)：GitHub 上的新手教程、小项目与四周学习计划
 
 ---
 
@@ -196,7 +197,7 @@ cd "C:\Users\Administrator\Documents\deepseek-harness\default-workspace\gpa-calc
 
 > 这一章全部在 `gpa-calculator` 文件夹里完成。打开终端，确认 `Get-Location` 显示的是项目目录。
 >
-> **你的情况**：`gpa-calculator` 已经完成提交并推送到 GitHub（3 次提交：功能 → 测试 → 文档）。这一章建议当作「读懂已有历史」的复习：在终端执行 `git log --oneline`、`git show --stat HEAD` 看看每次提交包含什么；想亲手做一次 add/commit，就改一句 README 后按第 5 章走一遍。想完整从 `git init` 开始，建议新建一个练习仓库。
+> **你的情况**：`gpa-calculator` 已经完成提交并推送到 GitHub（4 次提交：功能 → 测试 → 文档 → 资源清单）。这一章建议当作「读懂已有历史」的复习：在终端执行 `git log --oneline`、`git show --stat HEAD` 看看每次提交包含什么；想亲手做一次 add/commit，就改一句 README 后按第 5 章走一遍。想完整从 `git init` 开始，建议新建一个练习仓库。
 
 ### 3.1 初始化仓库
 
@@ -281,9 +282,10 @@ git log --oneline
 
 应该能看到三条记录，每行开头是一串字母数字（提交编号），后面是提交说明。至少现在你有三个存档点了。
 
-> **你的仓库里**：这三次提交已经由助手替你完成，`git log --oneline` 会看到类似下面 3 条（编号会不同）：
+> **你的仓库里**：下面这 4 次提交已经由助手替你完成，`git log --oneline` 会看到类似（编号会不同）：
 >
 > ```text
+> xxxxxxx docs: 添加新手学习资源与练手项目清单
 > xxxxxxx docs: 添加项目说明与 Git/GitHub 学习手册
 > xxxxxxx test: 添加 23 条绩点计算测试
 > xxxxxxx feat: 完成绩点计算器核心功能
@@ -391,7 +393,7 @@ git push -u origin main
 
 > **你的仓库**已经推送成功：现在执行 `git push` 会显示 `Everything up-to-date`（没有新提交可推），说明本地和远程已经同步。
 
-回到 GitHub 仓库页面刷新：应该能看到所有文件，首页自动显示 README 和预览图，点 **Commits** 能看到三次提交记录。
+回到 GitHub 仓库页面刷新：应该能看到所有文件，首页自动显示 README 和预览图，点 **Commits** 能看到多次提交记录。
 
 > **登录失败怎么办？**
 >
@@ -757,6 +759,8 @@ Host github.com
    - 看不懂的改动不要提交；提交前用 `git diff` 检查
 
 > 会使用 AI 不是「会复制粘贴」，而是**能判断它给的答案对不对**。Git 的提交历史和测试，就是你的判断工具。
+
+> **资源去哪找？** 我整理了一份[学习资源与练手项目清单](学习资源与练手项目.md)：按「先做这 6 个 → 系统学 JS → 小项目 → 找更多 → 长期路线」分类，附四周计划和「举一反三」方法。建议先做完第 0 节的 6 个，再按里面的四周计划继续。
 
 ---
 
